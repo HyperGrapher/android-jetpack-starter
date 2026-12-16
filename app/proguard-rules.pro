@@ -9,17 +9,17 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--if @kotlinx.serialization.Serializable class com.hypergrapher.flove.**
+-if @kotlinx.serialization.Serializable class com.example.starter.**
 -keepclassmembers class <1> {
     static <1>$Companion Companion;
 }
--if @kotlinx.serialization.Serializable class com.hypergrapher.flove.** {
+-if @kotlinx.serialization.Serializable class com.example.starter.** {
     static **$* *;
 }
 -keepclassmembers class <2>$<3> {
     kotlinx.serialization.KSerializer serializer(...);
 }
--if @kotlinx.serialization.Serializable class com.hypergrapher.flove.** {
+-if @kotlinx.serialization.Serializable class com.example.starter.** {
     public static ** INSTANCE;
 }
 -keepclassmembers class <1> {

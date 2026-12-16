@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="saved_placeholder_title">Gespeichert</string>
+  <string name="saved_placeholder_hint">Lege hier gespeicherte Elemente oder Favoriten ab.</string>
+</resources>

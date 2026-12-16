@@ -9,10 +9,9 @@ captures/
 .externalNativeBuild
 .cxx
 
-# Signing and secrets (the repo is public)
+# Signing keys and local secrets
 *.jks
 *.keystore
-app/google-services.json
 .env
 .env.*
 
@@ -23,9 +22,6 @@ app/google-services.json
 *.iml
 .vscode/
 
-# Supabase CLI
-supabase/.temp/
-supabase/.branches/
 
 # OS
 .DS_Store

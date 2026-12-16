@@ -1,10 +1,10 @@
 plugins {
-    id("flove.android.library")
-    id("flove.android.compose")
+    id("starter.android.library")
+    id("starter.android.compose")
 }
 
 dependencies {
     implementation(libs.androidx.compose.material3)
-    // M00 only: tab icons approximate the Lucide set. M01 replaces them with Lucide vectors and drops this.
+    // The default tab icons use Material's extended icon set.
     implementation(libs.androidx.compose.material.icons.extended)
 }

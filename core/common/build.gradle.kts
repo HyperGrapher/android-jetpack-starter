@@ -1,5 +1,5 @@
 plugins {
-    id("flove.jvm.library")
+    id("starter.jvm.library")
 }
 
 dependencies {

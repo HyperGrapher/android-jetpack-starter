@@ -50,8 +50,7 @@ detekt {
     )
 }
 
-// One task for everything CI checks, so .github/workflows/android.yml never changes when modules are added
-// (docs/design/11-ci-cd.md §2).
+// One task for all verification checks, so CI configuration does not need module-specific task lists.
 val ciCheck =
     tasks.register("ciCheck") {
         group = "verification"

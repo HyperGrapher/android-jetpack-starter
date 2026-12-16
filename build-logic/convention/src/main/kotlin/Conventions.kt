@@ -20,9 +20,9 @@ internal const val COMPILE_SDK_MINOR = 1
 internal const val MIN_SDK = 26
 internal const val TARGET_SDK = 36
 
-/** `:core:designsystem` becomes `com.hypergrapher.flove.core.designsystem`. */
-internal fun Project.floveNamespace(): String =
-    "com.hypergrapher.flove." + path.removePrefix(":").replace(':', '.').replace('-', '_')
+/** `:core:designsystem` becomes `com.example.starter.core.designsystem`. */
+internal fun Project.starterNamespace(): String =
+    "com.example.starter." + path.removePrefix(":").replace(':', '.').replace('-', '_')
 
 /** SDK levels, Java 17 bytecode and lint rules shared by every Android module. */
 internal fun Project.configureAndroidCommon(android: CommonExtension) {
@@ -35,7 +35,7 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
     android.lint.apply {
         abortOnError = true
         checkDependencies = false
-        // A forgotten German string is a build error (docs/design/08-i18n.md).
+        // A forgotten German string is a build error.
         error += "MissingTranslation"
         // Lint complains about newer dependency versions; version bumps are our own call.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")

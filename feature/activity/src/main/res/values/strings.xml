@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="activity_placeholder_title">Activity</string>
+  <string name="activity_placeholder_hint">Show recent updates or activity here.</string>
+</resources>

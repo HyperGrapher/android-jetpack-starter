@@ -21,7 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "flove"
+rootProject.name = "android-jetpack-starter"
 
 include(":app")
 include(":core:common")
@@ -30,7 +30,7 @@ include(":core:designsystem")
 include(":core:ui")
 include(":core:testing")
 include(":feature:home")
-include(":feature:explore")
-include(":feature:feed")
-include(":feature:memories")
-include(":feature:us")
+include(":feature:search")
+include(":feature:activity")
+include(":feature:saved")
+include(":feature:profile")

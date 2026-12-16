@@ -1,6 +1,6 @@
 plugins {
-    id("flove.android.library")
-    id("flove.android.compose")
+    id("starter.android.library")
+    id("starter.android.compose")
 }
 
 dependencies {

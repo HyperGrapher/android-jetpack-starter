@@ -6,9 +6,9 @@ import org.gradle.kotlin.dsl.dependencies
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) =
         with(target) {
-            pluginManager.apply("flove.android.library")
-            pluginManager.apply("flove.android.compose")
-            pluginManager.apply("flove.hilt")
+            pluginManager.apply("starter.android.library")
+            pluginManager.apply("starter.android.compose")
+            pluginManager.apply("starter.hilt")
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
             dependencies {
                 add("implementation", project(":core:common"))

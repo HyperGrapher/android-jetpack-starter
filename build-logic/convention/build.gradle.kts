@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.hypergrapher.flove.buildlogic"
+group = "com.example.starter.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -27,31 +27,31 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "flove.android.application"
+            id = "starter.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
-            id = "flove.android.library"
+            id = "starter.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidCompose") {
-            id = "flove.android.compose"
+            id = "starter.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
         }
         register("androidFeature") {
-            id = "flove.android.feature"
+            id = "starter.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("hilt") {
-            id = "flove.hilt"
+            id = "starter.hilt"
             implementationClass = "HiltConventionPlugin"
         }
         register("screenshot") {
-            id = "flove.screenshot"
+            id = "starter.screenshot"
             implementationClass = "ScreenshotConventionPlugin"
         }
         register("jvmLibrary") {
-            id = "flove.jvm.library"
+            id = "starter.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
     }

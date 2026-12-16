@@ -22,5 +22,5 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_function-naming = enabled
 ktlint_standard_property-naming = enabled
-# Wildcard imports are fine for a couple of generated-style files; keep the rule strict otherwise.
+# Wildcard imports are fine for a few generated-style files; keep the rule strict otherwise.
 ktlint_standard_filename = disabled

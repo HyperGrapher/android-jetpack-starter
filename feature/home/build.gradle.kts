@@ -1,3 +1,3 @@
 plugins {
-    id("flove.android.feature")
+    id("starter.android.feature")
 }

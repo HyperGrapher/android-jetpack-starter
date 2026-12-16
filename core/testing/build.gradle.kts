@@ -1,7 +1,7 @@
 plugins {
-    id("flove.android.library")
-    id("flove.android.compose")
-    id("flove.screenshot")
+    id("starter.android.library")
+    id("starter.android.compose")
+    id("starter.screenshot")
 }
 
 val stringResources =
@@ -11,8 +11,8 @@ val stringResources =
     }
 
 tasks.withType<Test>().configureEach {
-    // The string check reads every module's strings.xml (docs/design/08-i18n.md §5).
-    systemProperty("flove.rootDir", rootDir.absolutePath)
+    // The string check reads every module's strings.xml.
+    systemProperty("starter.rootDir", rootDir.absolutePath)
     inputs.files(stringResources).withPropertyName("stringResources")
 }
 

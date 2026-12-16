@@ -1,49 +1,17 @@
-import java.util.Properties
-
 plugins {
-    id("flove.android.application")
-    id("flove.hilt")
-    id("flove.screenshot")
+    id("starter.android.application")
+    id("starter.hilt")
+    id("starter.screenshot")
     alias(libs.plugins.kotlin.serialization)
 }
-
-// Build-time values: environment variable first (CI), then local.properties (sandbox), else empty.
-// Missing values must never break the build; the features that need them show "not configured".
-val localProperties =
-    Properties().apply {
-        val file = rootProject.file("local.properties")
-        if (file.exists()) file.inputStream().use { load(it) }
-    }
-
-fun buildValue(
-    envName: String,
-    propertyName: String = envName,
-): String =
-    System.getenv(envName)?.takeIf { it.isNotBlank() }
-        ?: localProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
-        ?: ""
-
-val supabaseUrl = buildValue("FLOVE_SUPABASE_URL", "SUPABASE_URL")
-val supabasePublishableKey = buildValue("FLOVE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY")
-val googleWebClientId = buildValue("FLOVE_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")
-val mapsApiKey = buildValue("FLOVE_MAPS_API_KEY", "MAPS_API_KEY")
 
 val keystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
 android {
     defaultConfig {
-        applicationId = "com.hypergrapher.flove"
+        applicationId = providers.gradleProperty("appId").get()
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.0-local"
-
-        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabasePublishableKey\"")
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     signingConfigs {
@@ -84,10 +52,10 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":feature:home"))
-    implementation(project(":feature:explore"))
-    implementation(project(":feature:feed"))
-    implementation(project(":feature:memories"))
-    implementation(project(":feature:us"))
+    implementation(project(":feature:search"))
+    implementation(project(":feature:activity"))
+    implementation(project(":feature:saved"))
+    implementation(project(":feature:profile"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

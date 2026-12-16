@@ -1,148 +1,70 @@
-name: android
-# Built and published by release.yml (pull requests and master). Not triggered on its own.
-# All checks run through one Gradle task, `ciCheck`, defined in the root build (M00), so this file
-# does not change when modules or tools are added.
+name: Android CI
+
 on:
-  workflow_call:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
     inputs:
-      version_name:
-        description: Shown as the app version (for example 0.1.5 or 0.0-dev-pr7)
-        type: string
-        default: dev
-    outputs:
-      signed:
-        description: "true when the APK is signed with the release key, false when debug-signed"
-        value: ${{ jobs.build.outputs.signed }}
+      record_screenshots:
+        description: Record fresh Roborazzi screenshot baselines before running checks
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    outputs:
-      signed: ${{ steps.signing.outputs.signed }}
     env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      APP_VERSION_NAME: ${{ inputs.version_name }}
-      # Public client values, read by the Gradle build into BuildConfig. Missing values build an app
-      # that shows "backend not configured" instead of failing.
-      FLOVE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      FLOVE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-      FLOVE_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-      FLOVE_MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
-      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      RECORD_SCREENSHOTS: ${{ inputs.record_screenshots }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
-      - name: Decode signing keystore (only when the secrets exist)
-        id: signing
+      - name: Checks
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No signing secrets (fork PR or not configured yet): building a debug-signed APK instead."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
+          if [ "$RECORD_SCREENSHOTS" = "true" ]; then
+            ./gradlew :app:recordRoborazziDebug --no-daemon
           fi
+          ./gradlew ciCheck --no-daemon
 
-      - name: Write google-services.json (only when the secret exists, from M07)
-        run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "google-services.json written."
-          else
-            echo "No GOOGLE_SERVICES_JSON secret: push notifications are disabled in this build."
-          fi
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Checks (lint, static analysis, unit and screenshot tests)
-        id: checks
-        run: |
-          set -o pipefail
-          ./gradlew ciCheck --continue --no-daemon 2>&1 | tee "$RUNNER_TEMP/checks.log"
-
-      - name: Assemble signed release APK
-        id: assemble_release
-        if: steps.signing.outputs.signed == 'true'
-        run: |
-          set -o pipefail
-          ./gradlew :app:assembleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/assemble.log"
-
-      - name: Assemble debug APK (no signing secrets)
-        id: assemble_debug
-        if: steps.signing.outputs.signed != 'true'
-        run: |
-          set -o pipefail
-          ./gradlew :app:assembleDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/assemble.log"
-
-      - name: Collect APK
-        run: |
-          mkdir -p "$RUNNER_TEMP/out"
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/out/Flove.apk"
-          else
-            cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/out/Flove.apk"
-          fi
-          ls -la "$RUNNER_TEMP/out"
-          echo "APK_DIR=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
-
-      # Actions artifacts are always downloaded as a zip; release.yml publishes the bare .apk.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: Flove-apk
-          path: ${{ env.APK_DIR }}/Flove.apk
-          retention-days: 7
+          name: android-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
 
-      - name: Summarize the failure for the PR comment
-        if: failure()
-        run: |
-          mkdir -p "$RUNNER_TEMP/failure"
-          out="$RUNNER_TEMP/failure/summary.md"
-          {
-            echo "**Failed tasks:**"
-            echo
-            grep -hE "^> Task .* FAILED|^FAILURE: |What went wrong" "$RUNNER_TEMP"/*.log 2>/dev/null | sort -u | head -30 | sed 's/^/- /' || true
-            echo
-            echo "**Failed tests:**"
-            echo
-            # JUnit XML reports: list failing test cases with the first line of the message.
-            find . -path '*/build/test-results/*' -name '*.xml' -print0 2>/dev/null \
-              | xargs -0 -r grep -l '<failure' \
-              | xargs -r python3 .github/scripts/junit_failures.py | head -40 || true
-            echo
-            echo "<details><summary>End of the Gradle log</summary>"
-            echo
-            echo '```'
-            tail -n 120 "$RUNNER_TEMP"/checks.log "$RUNNER_TEMP"/assemble.log 2>/dev/null | tail -n 150
-            echo '```'
-            echo "</details>"
-          } > "$out"
-          cat "$out"
-
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: Flove-ci-failure
-          path: ${{ runner.temp }}/failure
-          retention-days: 7
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Flove-reports
+          name: app-screenshots
+          path: app/screenshots/*.png
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-build-reports
           path: |
             **/build/reports/**
             **/build/outputs/roborazzi/**
             **/build/test-results/**
-          retention-days: 7
+          retention-days: 14
           if-no-files-found: ignore

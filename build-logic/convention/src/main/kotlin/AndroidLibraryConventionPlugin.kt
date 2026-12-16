@@ -9,7 +9,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.android.library")
             extensions.configure<LibraryExtension> {
                 configureAndroidCommon(this)
-                namespace = floveNamespace()
+                namespace = starterNamespace()
                 testOptions.unitTests.isReturnDefaultValues = true
             }
         }
